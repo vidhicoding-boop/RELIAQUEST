@@ -9,7 +9,7 @@ class EmployeeControllerSpec extends Specification {
 
     def controller = new EmployeeController()
 
-    def "get all employees returns ok or service unavailable"() {
+    def "all employees returns OK or service not found"() {
         when:
         def resp = controller.getAllEmployees()
 
