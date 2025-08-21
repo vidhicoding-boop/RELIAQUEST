@@ -1,2 +1,5 @@
 spring.application.name: employee-api
 server.port: 8111
+mock.api.base-url: http://localhost:8112/api/v1/employee
+mock.api.retry.default-ms: 5000
+mock.api.retry.max-ms: 10000
