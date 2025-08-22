@@ -6,8 +6,7 @@ import com.reliaquest.api.service.RetryPolicy;
 import jakarta.annotation.PostConstruct;
 import java.util.*;
 import java.util.stream.Collectors;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import org.slf4j.*;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.*;
 import org.springframework.web.bind.annotation.RestController;
@@ -20,8 +19,8 @@ public class EmployeeController
 
     private static String MOCK_API_BASE_URL = "http://localhost:8112/api/v1/employee";
     private static final int MAX_RETRIES = 6;
-    private static final long DEFAULT_RETRY_DELAY_MS = 30000; // 30 seconds
-    private static final long MAX_RETRY_DELAY_MS = 90000; // 90 seconds
+    private static final long DEFAULT_RETRY_DELAY_MS = 30000; 
+    private static final long MAX_RETRY_DELAY_MS = 90000; 
     private final RestTemplate restTemplate = new RestTemplate();
     private static final Logger logger = LoggerFactory.getLogger(EmployeeController.class);
 
@@ -37,7 +36,7 @@ public class EmployeeController
     private RetryPolicy retryPolicy;
     private EmployeeApiClient apiClient;
 
-    // POJO for Employee
+    // Employee POJO
     public static class Employee {
         public String id;
 
@@ -58,7 +57,7 @@ public class EmployeeController
     }
 
     public EmployeeController() {
-        // Ensure sane defaults for tests that instantiate directly
+    
         this.retryPolicy = new RetryPolicy(MAX_RETRIES, DEFAULT_RETRY_DELAY_MS, MAX_RETRY_DELAY_MS);
         this.apiClient = new EmployeeApiClient();
     }
@@ -74,7 +73,7 @@ public class EmployeeController
         this.apiClient = new EmployeeApiClient();
     }
 
-    // POJO for Employee creation input
+    
     public static class EmployeeInput {
         public String name;
         public Integer salary;
@@ -82,7 +81,7 @@ public class EmployeeController
         public String title;
     }
 
-    // POJO for mock API response
+  
     public static class MockApiResponse<T> {
         public T data;
         public String status;
@@ -94,14 +93,14 @@ public class EmployeeController
                 ex.getResponseHeaders() != null ? ex.getResponseHeaders().getFirst("Retry-After") : null;
         if (retryAfter != null) {
             try {
-                // Retry-After can be seconds or HTTP-date, but server likely uses seconds
+
                 long seconds = Long.parseLong(retryAfter.trim());
                 return seconds * 1000;
             } catch (NumberFormatException ignore) {
-                logger.warn("Retry-After header not a number: {}", retryAfter);
+                logger.warn("Retry-After header is NAN: {}", retryAfter);
             }
         }
-        // If not present, use a random backoff between 30-90s to match server
+        // backing-off
         long randomDelay =
                 DEFAULT_RETRY_DELAY_MS + (long) (Math.random() * (MAX_RETRY_DELAY_MS - DEFAULT_RETRY_DELAY_MS));
         logger.info("No Retry-After header, using random delay {}ms", randomDelay);
